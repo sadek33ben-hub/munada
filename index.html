@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta name="description" content="أداة المناداة الصوتية — تقويم تفاعلي للتلاميذ">
+<meta name="theme-color" content="#07101f">
+
+<title>🎙️ أداة المناداة — v17</title>
+
+<!-- ══════════════════════════════════════════════════════════════
+     🎨 التنسيقات (CSS)
+══════════════════════════════════════════════════════════════ -->
+<link rel="stylesheet" href="css/styles.css">
+
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════════
+     🏗️ الواجهة (HTML)
+══════════════════════════════════════════════════════════════ -->
+
+
+<header>
+  <div>
+    <div class="h-title">🎙️ أداة المناداة الصوتية</div>
+    <div class="h-sub">متوسطة بورقعة بن يوسف — بني تامو — 2025/2026 | الأستاذ: بن سعيد الصادق</div>
+  </div>
+  <div class="h-badges">
+    <select id="classSelect" onchange="switchClass(this.value)" style="
+      background:rgba(246,201,14,.12);border:1px solid var(--bdr);border-radius:20px;
+      color:var(--gold);font-family:'Cairo',sans-serif;font-weight:700;font-size:.85rem;
+      padding:5px 14px;cursor:pointer;outline:none;direction:rtl;">
+      <option value="أ1م1">أولى م1</option>
+      <option value="أ1م2">أولى م2</option>
+      <option value="ث2م1">ثانية م1</option>
+      <option value="ث2م2">ثانية م2</option>
+      <option value="ث2م3">ثانية م3</option>
+      <option value="ث2م4">ثانية م4</option>
+    </select>
+    <select id="wadSelect" onchange="switchWad(this.value)" style="
+      background:rgba(167,139,250,.12);border:1px solid rgba(167,139,250,.35);border-radius:20px;
+      color:#a78bfa;font-family:'Cairo',sans-serif;font-weight:700;font-size:.85rem;
+      padding:5px 14px;cursor:pointer;outline:none;direction:rtl;">
+      <option value="0">📚 كل الوضعيات</option>
+      <option value="1">🟢 الوضعية 1</option>
+      <option value="2">🟡 الوضعية 2</option>
+      <option value="3">🔴 الوضعية 3</option>
+    </select>
+    <select id="lvlSelect" onchange="switchLvl(this.value)" style="
+      background:rgba(34,212,107,.1);border:1px solid rgba(34,212,107,.35);border-radius:20px;
+      color:#22d46b;font-family:'Cairo',sans-serif;font-weight:700;font-size:.85rem;
+      padding:5px 14px;cursor:pointer;outline:none;direction:rtl;">
+      <option value="0">🎯 كل المستويات</option>
+      <option value="1">🟢 سهل</option>
+      <option value="2">🟡 متوسط</option>
+      <option value="3">🔴 صعب</option>
+    </select>
+    <select id="subjSelect" onchange="switchSubject(this.value)" style="
+      background:rgba(246,201,14,.1);border:1px solid rgba(246,201,14,.3);border-radius:20px;
+      color:var(--gold);font-family:'Cairo',sans-serif;font-weight:700;font-size:.85rem;
+      padding:5px 14px;cursor:pointer;outline:none;direction:rtl;">
+      <option value="all">📚 كل المواد</option>
+      <option value="tar">📖 تاريخ</option>
+      <option value="geo">🌍 جغرافيا</option>
+      <option value="civ">⚖️ تربية مدنية</option>
+    </select>
+    <div class="bdg bdg-gold" id="totalBdg">35 تلميذاً</div>
+    <div class="bdg bdg-grn" id="hCalled">0 نودي عليهم</div>
+    <div class="bdg bdg-blu" id="hRem">35 متبقٍ</div>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="tab on" onclick="goPage('call',this)">🎙️ المناداة</button>
+  <button class="tab"    onclick="goPage('res',this)">📊 النتائج</button>
+  <button class="tab"    onclick="goPage('stu',this)">👥 التلاميذ</button>
+  <button class="tab"    onclick="goPage('portfolio',this)">📈 المتابعة</button>
+  <button class="tab"    onclick="goPage('analysis',this)">🔬 تحليل الأسئلة</button>
+  <button class="tab"    onclick="goPage('compare',this)">📊 مقارنة</button>
+  <button class="tab"    onclick="showLeader()">🏆 المتصدرون</button>
+  <button class="tab"    onclick="goPage('kafa',this)">🎯 الكفاءات</button>
+  <button class="tab"    onclick="goPage('doc',this)">📜 السند التربوي</button>
+  <button class="tab"    onclick="openAdmin()">⚙️ إدارة الأسئلة</button>
+</div>
+
+<div class="content-wrap">
+<!-- CALL PAGE -->
+<div class="pg on" id="pg-call" style="padding:8px 12px 16px;">
+
+  <!-- ── شريط التحكم العلوي (صغير — للأستاذ فقط) ── -->
+  <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:8px;
+    background:var(--c1);border:1px solid var(--bdr);border-radius:12px;padding:7px 12px;">
+    <button class="btn btn-call" id="callBtn" onclick="callNext()"
+      style="padding:8px 16px;font-size:.85rem;border-radius:9px;width:auto;box-shadow:none;">
+      🎲 نادِ
+    </button>
+    <button class="btn bsm" id="skipBtn" onclick="skipStudent()"
+      style="background:rgba(240,79,79,.1);color:var(--red);border-color:rgba(240,79,79,.3);display:none;padding:6px 12px;font-size:.78rem;">
+      ⏭️ غائب
+    </button>
+    <button class="btn bpause" id="pauseBtn" onclick="togglePause()"
+      style="padding:6px 12px;font-size:.78rem;">⏸️</button>
+    <button class="border-mode border-rnd" id="modeBtn" onclick="toggleMode()"
+      style="padding:5px 10px;font-size:.72rem;">🔀</button>
+    <button class="btn bsm" onclick="resetAll()"
+      style="padding:6px 10px;font-size:.75rem;">🔄</button>
+    <button class="btn bsm" onclick="speak('الجميع يركز')"
+      style="padding:6px 10px;font-size:.75rem;">🔊</button>
+    <button class="btn bsm" id="sitBtn" onclick="toggleSit()"
+      style="padding:6px 10px;font-size:.75rem;background:rgba(167,139,250,.08);color:var(--pur);border-color:rgba(167,139,250,.3);">🧩 وضعية: موقوف</button>
+    <!-- v14: زر المعالجة البيداغوجية -->
+    <button class="btn bsm" id="remBtn" onclick="toggleRemedial()"
+      style="padding:6px 10px;font-size:.75rem;background:rgba(249,115,22,.08);color:#f97316;border-color:rgba(249,115,22,.3);">🔧 معالجة</button>
+    <!-- v14: زر Fullscreen -->
+    <button class="btn-fs" onclick="toggleFullscreen()" title="ملء الشاشة">⛶</button>
+    <!-- v14: تبديل القارئ الصوتي للأسئلة -->
+    <button class="btn bsm" id="autoSpeakBtn" onclick="toggleAutoSpeak()"
+      style="padding:6px 10px;font-size:.75rem;background:rgba(79,168,240,.08);color:var(--blu);border-color:rgba(79,168,240,.3);">🔉 قراءة: موقوف</button>
+    <!-- v16: زر إعادة مناداة الغائبين -->
+    <button class="btn bsm" onclick="retryAbsent()"
+      style="padding:6px 10px;font-size:.75rem;background:rgba(249,115,22,.08);color:#f97316;border-color:rgba(249,115,22,.3);">
+      🔁 إعادة الغائبين
+    </button>
+    <!-- v16: زر الفرض الرسمي -->
+    <button class="btn bsm" id="examBtn" onclick="toggleExam()"
+      style="padding:6px 10px;font-size:.75rem;background:rgba(240,79,79,.08);color:var(--red);border-color:rgba(240,79,79,.3);">
+      📝 فرض: موقوف
+    </button>
+    <!-- إحصائيات مدمجة + مؤشر التقدم -->
+    <div style="margin-right:auto;display:flex;gap:10px;font-size:.72rem;color:var(--mut);align-items:center;">
+      <!-- v14: مؤشر التقدم -->
+      <span class="progress-pill" id="progressPill">0 / <span id="sTot2">35</span></span>
+      <span>📊 <span id="sRem" style="color:var(--blu);font-weight:700">35</span> متبقٍ</span>
+      <span>✅ <span id="sOk" style="color:var(--grn);font-weight:700">0</span></span>
+      <span>❌ <span id="sEr" style="color:var(--red);font-weight:700">0</span></span>
+      <span id="sTot" style="display:none">35</span>
+    </div>
+    <!-- شريط الوقت صغير -->
+    <div style="display:flex;align-items:center;gap:6px;">
+      <div class="tdisp" id="tDisp" style="font-size:1.3rem;padding:3px 10px;min-width:70px;">—</div>
+      <div class="prog-w" style="width:60px;"><div class="prog-b" id="progB" style="width:100%"></div></div>
+    </div>
+  </div>
+
+  <!-- ── اسم التلميذ (كبير — ثابت) ── -->
+  <div class="stage" style="min-height:120px;padding:16px;margin-bottom:8px;">
+    <div class="sb sb-l" id="sbL">—</div>
+    <div class="sb sb-r" id="sbR">— متبقٍ</div>
+    <div class="sname wait" id="nameEl">اضغط "نادِ" للبدء</div>
+  </div>
+
+  <!-- ── منطقة السؤال (كبيرة — ثابتة) ── -->
+  <div class="q-zone" id="qZone" style="padding:18px 16px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div class="q-label">📝 السؤال</div>
+        <!-- v14: زر قراءة السؤال صوتياً -->
+        <button class="q-speak-btn" id="qSpeakBtn" onclick="speakQuestion()">🔊 استمع</button>
+      </div>
+      <div class="q-counter" id="qCounter"></div>
+    </div>
+    <div id="qBadges"></div>
+    <!-- السند النصي للوضعية الإدماجية — مخفي افتراضياً -->
+    <div id="qSupport" style="display:none;background:rgba(167,139,250,.07);border:1px solid rgba(167,139,250,.25);border-radius:12px;padding:14px 16px;margin-bottom:14px;"></div>
+    <div class="q-txt" id="qTxt" style="font-size:1.15rem;line-height:1.7;margin-bottom:16px;">—</div>
+    <div id="qBody"></div>
+    <div class="match-pts" id="matchPts"></div>
+  </div>
+
+  <!-- معلومات مخفية للـ JS -->
+  <div style="display:none">
+    <span id="tInfo"></span>
+  </div>
+</div>
+
+<!-- نافذة عرض النتائج -->
+<div id="resModal" style="display:none;position:fixed;inset:0;background:rgba(7,16,31,.92);z-index:1100;align-items:center;justify-content:center;">
+  <div style="background:var(--c1);border:2px solid var(--bdr);border-radius:20px;padding:24px;width:92%;max-width:680px;max-height:90vh;overflow-y:auto;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+      <div style="font-family:'Amiri',serif;font-size:1.3rem;color:var(--gold)">📋 نتائج القسم — مرتبة تنازلياً</div>
+      <button onclick="document.getElementById('resModal').classList.remove('on')" style="background:rgba(240,79,79,.1);border:1px solid rgba(240,79,79,.3);color:var(--red);border-radius:8px;padding:5px 12px;font-family:'Cairo',sans-serif;font-weight:700;cursor:pointer;">✕ إغلاق</button>
+    </div>
+    <div id="resModalBody"></div>
+  </div>
+</div>
+
+<!-- تحذير امتلاء الذاكرة -->
+<div id="storageWarn" style="display:none;position:fixed;top:0;left:0;right:0;z-index:99999;
+  background:#dc3545;color:#fff;padding:10px 20px;text-align:center;
+  font-family:'Cairo',sans-serif;font-weight:700;font-size:.95rem;
+  align-items:center;justify-content:center;gap:12px;">
+  ⚠️ تحذير: فشل حفظ النتائج! الذاكرة ممتلئة — صوّر الشاشة الآن أو صدّر CSV
+  <button onclick="this.parentElement.style.display='none';expCSV();"
+    style="background:#fff;color:#dc3545;border:none;border-radius:6px;
+    padding:4px 12px;font-family:'Cairo',sans-serif;font-weight:700;cursor:pointer;">
+    📥 تصدير الآن
+  </button>
+</div>
+
+<!-- زر إيقاف عائم — مرئي دائماً حتى في Fullscreen -->
+<div id="floatPause" onclick="togglePause()" style="
+  display:none;position:fixed;bottom:22px;left:22px;z-index:9999;
+  width:54px;height:54px;border-radius:50%;
+  background:rgba(79,168,240,.18);border:2px solid rgba(79,168,240,.5);
+  color:var(--blu);font-size:1.5rem;cursor:pointer;
+  align-items:center;justify-content:center;
+  box-shadow:0 4px 20px rgba(0,0,0,.4);
+  transition:all .2s;" title="إيقاف مؤقت">⏸️</div>
+
+<!-- شاشة انتهى الوقت -->
+<div id="timeUpBanner" style="display:none;position:fixed;inset:0;z-index:600;
+  background:rgba(7,16,31,.92);align-items:center;justify-content:center;flex-direction:column;">
+  <div style="font-size:5rem;">⏰</div>
+  <div style="font-family:'Amiri',serif;font-size:3rem;color:var(--red);font-weight:700;margin:8px 0;">انتهى الوقت</div>
+  <div style="font-size:1rem;color:var(--mut);">التلميذ التالي...</div>
+</div>
+
+<!-- نجمة المتفوق -->
+<div class="star-banner" id="starBanner">
+  <div style="font-size:2rem">⭐</div>
+  <div class="star-name" id="starName">—</div>
+  <div class="star-label">إجابة صحيحة! 🎉</div>
+</div>
+
+<!-- DOC PAGE — السند التربوي -->
+<div class="pg" id="pg-doc">
+  <div class="card">
+    <div class="card-t">📜 البطاقة البيداغوجية التقنية</div>
+    <div style="font-size:.78rem;color:var(--mut);margin-bottom:18px">
+      إعداد: الأستاذ بن سعيد الصادق — متوسطة بورقعة بن يوسف — بني تامو — البليدة
+    </div>
+
+    <!-- القسم 1 -->
+    <div style="margin-bottom:20px">
+      <div style="font-size:.88rem;font-weight:700;color:var(--gold);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--bdr)">
+        ⚖️ 1. الإطار القانوني والرسمي
+      </div>
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:6px">
+        <li style="font-size:.82rem;color:var(--txt);padding:7px 12px;background:var(--c2);border-radius:8px;border-right:3px solid var(--gold)">📌 القانون التوجيهي للتربية الوطنية رقم <strong>08-04</strong> — المواد المتعلقة بعصرنة الممارسات البيداغوجية</li>
+        <li style="font-size:.82rem;color:var(--txt);padding:7px 12px;background:var(--c2);border-radius:8px;border-right:3px solid var(--gold)">📌 المنهاج الرسمي لمادة التاريخ والجغرافيا — السنة الثانية متوسط — <strong>المقطع الثالث</strong></li>
+        <li style="font-size:.82rem;color:var(--txt);padding:7px 12px;background:var(--c2);border-radius:8px;border-right:3px solid var(--gold)">📌 الوثيقة المرافقة للمناهج — الكفاءة العرضية: <strong>إدماج تكنولوجيا المعلومات والاتصال (TICE)</strong></li>
+        <li style="font-size:.82rem;color:var(--txt);padding:7px 12px;background:var(--c2);border-radius:8px;border-right:3px solid var(--gold)">📌 دليل بناء الاختبارات — وزارة التربية الوطنية — <strong>التقويم التكويني والتحصيلي</strong></li>
+        <li style="font-size:.82rem;color:var(--txt);padding:7px 12px;background:var(--c2);border-radius:8px;border-right:3px solid var(--gold)">📌 المذكرة الوزارية حول إدماج الرقمنة في الفعل التربوي</li>
+      </ul>
+    </div>
+
+    <!-- القسم 2 -->
+    <div style="margin-bottom:20px">
+      <div style="font-size:.88rem;font-weight:700;color:var(--gold);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--bdr)">
+        🎯 2. المبررات التربوية — تصنيف بلوم الرقمي
+      </div>
+      <div style="overflow-x:auto">
+        <table style="width:100%;border-collapse:separate;border-spacing:0 5px;font-size:.78rem">
+          <thead><tr>
+            <th style="padding:8px 12px;color:var(--gold);text-align:right;border-bottom:1px solid var(--bdr)">مستوى التفكير</th>
+            <th style="padding:8px 12px;color:var(--gold);text-align:right;border-bottom:1px solid var(--bdr)">نمط السؤال في الأداة</th>
+            <th style="padding:8px 12px;color:var(--gold);text-align:right;border-bottom:1px solid var(--bdr)">المهارة المستهدفة</th>
+          </tr></thead>
+          <tbody>
+            <tr><td style="padding:7px 12px;background:var(--c2);border-radius:0 8px 8px 0">🟢 التذكر والفهم</td><td style="padding:7px 12px;background:var(--c2)">نعم / لا</td><td style="padding:7px 12px;background:var(--c2);border-radius:8px 0 0 8px">استرجاع المعلومات والمفاهيم</td></tr>
+            <tr><td style="padding:7px 12px;background:var(--c2);border-radius:0 8px 8px 0">🟡 التطبيق والتحليل</td><td style="padding:7px 12px;background:var(--c2)">اختيار متعدد</td><td style="padding:7px 12px;background:var(--c2);border-radius:8px 0 0 8px">تطبيق المعرفة في سياق جديد</td></tr>
+            <tr><td style="padding:7px 12px;background:var(--c2);border-radius:0 8px 8px 0">🔴 التقويم والتركيب</td><td style="padding:7px 12px;background:var(--c2)">ربط وتصنيف</td><td style="padding:7px 12px;background:var(--c2);border-radius:8px 0 0 8px">ربط العلاقات وإصدار الأحكام</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- القسم 3 -->
+    <div style="margin-bottom:20px">
+      <div style="font-size:.88rem;font-weight:700;color:var(--gold);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--bdr)">
+        💻 3. المبررات التقنية والبيداغوجية
+      </div>
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:6px">
+        <li style="font-size:.82rem;color:var(--txt);padding:7px 12px;background:var(--c2);border-radius:8px;border-right:3px solid var(--blu)">🔵 الانتقال من التعليم التلقيني إلى <strong>التعلم التفاعلي الرقمي</strong> عبر شاشات اللمس</li>
+        <li style="font-size:.82rem;color:var(--txt);padding:7px 12px;background:var(--c2);border-radius:8px;border-right:3px solid var(--blu)">🔵 <strong>التقويم الذاتي الآني</strong> — التغذية الراجعة الفورية تعزز بيداغوجيا الخطأ</li>
+        <li style="font-size:.82rem;color:var(--txt);padding:7px 12px;background:var(--c2);border-radius:8px;border-right:3px solid var(--blu)">🔵 <strong>العدالة والموضوعية</strong> — الاختيار العشوائي يضمن تكافؤ الفرص</li>
+        <li style="font-size:.82rem;color:var(--txt);padding:7px 12px;background:var(--c2);border-radius:8px;border-right:3px solid var(--blu)">🔵 <strong>التوقيت الدقيق</strong> — 50 دقيقة موزعة بالتساوي على جميع التلاميذ</li>
+        <li style="font-size:.82rem;color:var(--txt);padding:7px 12px;background:var(--c2);border-radius:8px;border-right:3px solid var(--blu)">🔵 <strong>حفظ النتائج</strong> — تُخزَّن تلقائياً وقابلة للتصدير والطباعة</li>
+        <li style="font-size:.82rem;color:var(--txt);padding:7px 12px;background:var(--c2);border-radius:8px;border-right:3px solid var(--blu)">🔵 <strong>سلم 5 أسئلة × 4 نقاط = 20</strong> — نعم/لا (4ن) + اختيار (4ن) + ربط (4ن موزعة)</li>
+        <li style="font-size:.82rem;color:var(--txt);padding:7px 12px;background:var(--c2);border-radius:8px;border-right:3px solid var(--blu)">🔵 <strong>النقاط الجزئية في الربط</strong> — كل ربط صحيح يُحسب منفرداً (عدالة التقييم)</li>
+        <li style="font-size:.82rem;color:var(--txt);padding:7px 12px;background:var(--c2);border-radius:8px;border-right:3px solid var(--blu)">🔵 <strong>استقلالية التلميذ</strong> — الأداة تعمل بدون رقابة مستمرة من الأستاذ</li>
+      </ul>
+    </div>
+
+    <!-- القسم 4 — بطاقة الأداة -->
+    <div style="margin-bottom:20px">
+      <div style="font-size:.88rem;font-weight:700;color:var(--gold);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--bdr)">
+        📊 4. بطاقة الأداة الفنية
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px" id="docStats">
+        <div style="padding:10px 14px;background:var(--c2);border-radius:10px;font-size:.8rem"><span style="color:var(--mut)">المادة:</span> <strong>التاريخ والجغرافيا</strong></div>
+        <div style="padding:10px 14px;background:var(--c2);border-radius:10px;font-size:.8rem"><span style="color:var(--mut)">المستوى:</span> <strong>ثانية متوسط</strong></div>
+        <div style="padding:10px 14px;background:var(--c2);border-radius:10px;font-size:.8rem"><span style="color:var(--mut)">المقطع:</span> <strong>الثالث</strong></div>
+        <div style="padding:10px 14px;background:var(--c2);border-radius:10px;font-size:.8rem"><span style="color:var(--mut)">عدد الأقسام:</span> <strong>4 أقسام</strong></div>
+        <div style="padding:10px 14px;background:var(--c2);border-radius:10px;font-size:.8rem"><span style="color:var(--mut)">بنك الأسئلة:</span> <strong id="docQCount">37 سؤالاً</strong></div>
+        <div style="padding:10px 14px;background:var(--c2);border-radius:10px;font-size:.8rem"><span style="color:var(--mut)">سلم التنقيط:</span> <strong>5 أسئلة × 4 = 20 نقطة</strong></div>
+        <div style="padding:10px 14px;background:var(--c2);border-radius:10px;font-size:.8rem"><span style="color:var(--mut)">الربط:</span> <strong>4 نقاط موزعة على العناصر</strong></div>
+        <div style="padding:10px 14px;background:var(--c2);border-radius:10px;font-size:.8rem"><span style="color:var(--mut)">الإصدار:</span> <strong>v15 — 2025/2026</strong></div>
+        <div style="padding:10px 14px;background:var(--c2);border-radius:10px;font-size:.8rem"><span style="color:var(--mut)">نوع التقويم:</span> <strong>تكويني شفهي رقمي</strong></div>
+      </div>
+    </div>
+
+    <!-- القسم 5 — سجل الجلسات -->
+    <div>
+      <div style="font-size:.88rem;font-weight:700;color:var(--gold);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--bdr)">
+        🗓️ 5. سجل الجلسات
+      </div>
+      <table style="width:100%;border-collapse:separate;border-spacing:0 5px;font-size:.78rem">
+        <thead><tr>
+          <th style="padding:8px 12px;color:var(--gold);text-align:right;border-bottom:1px solid var(--bdr)">التاريخ</th>
+          <th style="padding:8px 12px;color:var(--gold);text-align:right;border-bottom:1px solid var(--bdr)">القسم</th>
+          <th style="padding:8px 12px;color:var(--gold);text-align:right;border-bottom:1px solid var(--bdr)">عدد التلاميذ</th>
+          <th style="padding:8px 12px;color:var(--gold);text-align:right;border-bottom:1px solid var(--bdr)">ملاحظة</th>
+        </tr></thead>
+        <tbody id="sessionLog">
+          <tr><td colspan="4" style="text-align:center;color:var(--mut);padding:18px">لا توجد جلسات مسجلة بعد</td></tr>
+        </tbody>
+      </table>
+      <button class="btn bsm" onclick="logSession()" style="margin-top:10px">➕ تسجيل جلسة اليوم</button>
+    </div>
+  </div>
+</div>
+<div class="pg" id="pg-res">
+  <div class="card">
+    <div class="card-t">📊 سجل الإجابات</div>
+    <div style="overflow-x:auto">
+      <table class="rtable">
+        <thead><tr><th>#</th><th>اللقب</th><th>الاسم</th><th>ترتيب</th><th>ص/م</th><th>النقطة/20</th><th>التقدير</th><th>الكفاءة</th><th>ملاحظة + طباعة</th></tr></thead>
+        <tbody id="rBody"><tr><td colspan="7" style="text-align:center;color:var(--mut);padding:24px">لا توجد نتائج بعد</td></tr></tbody>
+      </table>
+    </div>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn bsm" onclick="expCSV()">📥 تصدير CSV</button>
+      <button class="btn bsm" onclick="showResultsModal()" style="background:rgba(167,139,250,.1);color:var(--pur);border-color:rgba(167,139,250,.3)">📋 عرض النتائج</button>
+      <button class="btn bsm" onclick="printAll()" style="background:rgba(34,212,107,.1);color:var(--grn);border-color:rgba(34,212,107,.3)">🖨️ طباعة كشف كامل</button>
+      <button class="btn bsm" onclick="expJSON()" style="background:rgba(79,168,240,.1);color:var(--blu);border-color:rgba(79,168,240,.3)">💾 نسخ احتياطي JSON</button>
+      <label class="btn bsm" style="background:rgba(246,201,14,.08);color:var(--gold);border-color:var(--bdr);cursor:pointer;">
+        📂 استيراد JSON<input type="file" accept=".json" onchange="impJSON(event)" style="display:none">
+      </label>
+      <button class="btn bsm" onclick="clearRes()">🗑️ مسح</button>
+    </div>
+  </div>
+</div>
+
+<!-- STU PAGE -->
+<div class="pg" id="pg-stu">
+  <div class="card">
+    <div class="card-t">👥 قائمة التلاميذ — ثانية م1</div>
+    <div class="sgrid" id="sgrid"></div>
+  </div>
+</div>
+
+<!-- PORTFOLIO PAGE -->
+<div class="pg" id="pg-portfolio">
+  <div class="card">
+    <div class="card-t">📈 السجل التتبعي الفردي — Portfolio</div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px;">
+      <select id="portSelect" onchange="renderPortfolio()" style="
+        background:rgba(246,201,14,.12);border:1px solid var(--bdr);border-radius:20px;
+        color:var(--gold);font-family:'Cairo',sans-serif;font-weight:700;font-size:.85rem;
+        padding:5px 14px;cursor:pointer;outline:none;direction:rtl;min-width:200px;">
+      </select>
+      <span style="font-size:.78rem;color:var(--mut);">اختر تلميذاً لعرض منحنى تطوره عبر الجلسات</span>
+      <!-- v14: تصدير Portfolio كامل -->
+      <button class="btn bsm" onclick="expPortfolioCSV()" style="margin-right:auto;padding:6px 12px;font-size:.75rem;background:rgba(34,212,107,.08);color:var(--grn);border-color:rgba(34,212,107,.3);">📥 تصدير كل الجلسات CSV</button>
+    </div>
+    <div id="portChart" style="min-height:220px;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:.9rem;">
+      اختر تلميذاً من القائمة أعلاه
+    </div>
+    <div id="portInfo" style="margin-top:14px;display:none;">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px;" id="portStats"></div>
+      <div class="card-t" style="margin-bottom:8px;">📋 تفاصيل الجلسات</div>
+      <div id="portTable"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ITEM ANALYSIS PAGE -->
+<div class="pg" id="pg-analysis">
+  <div class="card">
+    <div class="card-t">🔬 تحليل الأسئلة — Item Analysis</div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px;">
+      <select id="anaMatSelect" onchange="renderAnalysis()" style="
+        background:rgba(167,139,250,.12);border:1px solid rgba(167,139,250,.3);border-radius:20px;
+        color:var(--pur);font-family:'Cairo',sans-serif;font-weight:700;font-size:.85rem;
+        padding:5px 14px;cursor:pointer;outline:none;direction:rtl;">
+        <option value="all">📚 كل المواد</option>
+        <option value="tar">📖 تاريخ</option>
+        <option value="geo">🌍 جغرافيا</option>
+        <option value="civ">⚖️ تربية مدنية</option>
+      </select>
+      <select id="anaTypeSelect" onchange="renderAnalysis()" style="
+        background:rgba(34,212,107,.1);border:1px solid rgba(34,212,107,.3);border-radius:20px;
+        color:var(--grn);font-family:'Cairo',sans-serif;font-weight:700;font-size:.85rem;
+        padding:5px 14px;cursor:pointer;outline:none;direction:rtl;">
+        <option value="all">🎯 كل الأنواع</option>
+        <option value="yn">نعم/لا</option>
+        <option value="mcq">اختيار</option>
+        <option value="mat">ربط</option>
+      </select>
+      <span style="font-size:.78rem;color:var(--mut);">الأسئلة التي أخطأ فيها أكثر من 50% من التلاميذ تظهر باللون الأحمر</span>
+    </div>
+    <div id="anaBody" style="color:var(--mut);text-align:center;padding:24px;font-size:.9rem;">
+      لا توجد بيانات بعد — ابدأ الجلسة لتظهر التحليلات
+    </div>
+  </div>
+</div>
+
+<!-- COMPARE PAGE — v14 -->
+<div class="pg" id="pg-compare">
+  <div class="card">
+    <div class="card-t">📊 مقارنة الأقسام</div>
+    <div style="font-size:.8rem;color:var(--mut);margin-bottom:14px;">تعرض الأقسام التي لديها بيانات محفوظة فقط</div>
+    <div id="cmpBody" style="color:var(--mut);text-align:center;padding:24px;font-size:.9rem;">
+      لا توجد بيانات بعد — سيظهر هنا مقارنة تلقائية بين الأقسام
+    </div>
+  </div>
+</div>
+
+<!-- KAFA PAGE — صفحة الكفاءات v15 -->
+<div class="pg" id="pg-kafa">
+
+  <!-- رأس الصفحة -->
+  <div class="card" style="margin-bottom:12px;padding:16px 20px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+      <div>
+        <div style="font-family:'Amiri','Traditional Arabic',serif;font-size:1.3rem;color:var(--gold);font-weight:700;">
+          🎯 لوحة ملمح التخرج والكفاءات
+        </div>
+        <div style="font-size:.75rem;color:var(--mut);margin-top:3px;">
+          استناداً إلى القانون التوجيهي 08-04 — المناهج الرسمية للتاريخ والجغرافيا
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <select id="kafaStudentSelect" onchange="renderKafaStudent()"
+          style="background:rgba(246,201,14,.12);border:1px solid var(--bdr);border-radius:20px;
+          color:var(--gold);font-family:'Cairo',sans-serif;font-weight:700;font-size:.82rem;
+          padding:5px 14px;cursor:pointer;outline:none;direction:rtl;min-width:180px;"></select>
+        <button class="rpt-btn" onclick="printSessionReport()">🖨️ تقرير الجلسة الكامل</button>
+        <button class="btn bsm" onclick="saveKafaData()"
+          style="background:rgba(34,212,107,.1);color:var(--grn);border-color:rgba(34,212,107,.3);">
+          💾 حفظ التقييمات
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- تبويبات الصفحة الداخلية -->
+  <div class="card" style="padding:0;overflow:hidden;">
+    <div class="kafa-page-tabs">
+      <button class="kafa-page-tab on" onclick="switchKafaTab('values',this)">🏛️ القيم والمواقف</button>
+      <button class="kafa-page-tab"    onclick="switchKafaTab('cross',this)">🔗 الكفاءات العرضية</button>
+      <button class="kafa-page-tab"    onclick="switchKafaTab('final',this)">📋 الكفاءات الختامية</button>
+      <button class="kafa-page-tab"    onclick="switchKafaTab('class',this)">📊 ملمح القسم</button>
+    </div>
+
+    <!-- ── واجهة 1: القيم والمواقف ── -->
+    <div class="kafa-pg on" id="kafapg-values" style="padding:18px;">
+      <div style="font-size:.8rem;color:var(--mut);margin-bottom:14px;padding:10px 14px;
+        background:rgba(246,201,14,.05);border-radius:10px;border:1px solid rgba(246,201,14,.15);">
+        📌 المرجع: القانون التوجيهي 08-04 المواد 2، 3، 4، 5، 6 — قيّم كل مؤشر من 1 إلى 5
+      </div>
+      <div id="valuesBody"></div>
+    </div>
+
+    <!-- ── واجهة 2: الكفاءات العرضية ── -->
+    <div class="kafa-pg" id="kafapg-cross" style="padding:18px;">
+      <div style="font-size:.8rem;color:var(--mut);margin-bottom:14px;padding:10px 14px;
+        background:rgba(167,139,250,.05);border-radius:10px;border:1px solid rgba(167,139,250,.15);">
+        📌 المرجع: الوثيقة المرافقة للمناهج — الكفاءات العرضية المشتركة بين المواد
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div id="crossBody"></div>
+        <div class="radar-wrap">
+          <canvas id="radarChart" width="280" height="280"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── واجهة 3: الكفاءات الختامية ── -->
+    <div class="kafa-pg" id="kafapg-final" style="padding:18px;">
+      <div style="font-size:.8rem;color:var(--mut);margin-bottom:14px;padding:10px 14px;
+        background:rgba(34,212,107,.05);border-radius:10px;border:1px solid rgba(34,212,107,.15);">
+        📌 المرجع: منهاج التاريخ والجغرافيا — السنة الثانية والأولى متوسط — الكفاءات الختامية للمقاطع
+      </div>
+      <div id="finalBody"></div>
+    </div>
+
+    <!-- ── واجهة 4: ملمح القسم ── -->
+    <div class="kafa-pg" id="kafapg-class" style="padding:18px;">
+      <div style="font-size:.8rem;color:var(--mut);margin-bottom:14px;padding:10px 14px;
+        background:rgba(79,168,240,.05);border-radius:10px;border:1px solid rgba(79,168,240,.15);">
+        📌 ملمح عام للقسم — متوسط كل كفاءة بناءً على تقييمات جميع التلاميذ
+      </div>
+      <div id="classKafaBody"></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end content-wrap -->
+
+<!-- BADGE POPUP -->
+<div class="badge-pop" id="badgePop">
+  <div class="badge-icon" id="badgeIcon">🏅</div>
+  <div class="badge-name" id="badgeName">وسام</div>
+  <div class="badge-desc" id="badgeDesc"></div>
+</div>
+
+<!-- LEADERBOARD -->
+<div class="leader-wrap" id="leaderWrap" onclick="if(event.target===this)hideLeader()">
+  <div class="leader-box">
+    <div class="leader-title">🏆 المتصدرون</div>
+    <div class="leader-sub" id="leaderSub">—</div>
+    <ul class="leader-list" id="leaderList"></ul>
+    <button class="btn bsm" onclick="hideLeader()" style="padding:10px 22px;font-size:.87rem">✖ إغلاق</button>
+  </div>
+</div>
+
+<!-- FLASH -->
+<div class="flash" id="flash"><div class="flash-icon" id="flashIcon"></div></div>
+<div class="conf-wrap" id="confWrap"></div>
+
+<!-- v14: سؤال التأمل الذاتي -->
+<div class="self-eval-wrap" id="selfEvalWrap">
+  <div class="self-eval-box">
+    <div class="self-eval-title">🧠 تأمل ذاتي</div>
+    <div class="self-eval-sub" id="selfEvalName">كيف تقيّم فهمك لهذا الدرس؟</div>
+    <div class="self-eval-stars" id="selfEvalStars">
+      <span class="self-eval-star" data-v="1" onclick="selectStar(1)">⭐</span>
+      <span class="self-eval-star" data-v="2" onclick="selectStar(2)">⭐</span>
+      <span class="self-eval-star" data-v="3" onclick="selectStar(3)">⭐</span>
+      <span class="self-eval-star" data-v="4" onclick="selectStar(4)">⭐</span>
+      <span class="self-eval-star" data-v="5" onclick="selectStar(5)">⭐</span>
+    </div>
+    <div id="selfEvalLabel" style="font-size:.8rem;color:var(--mut);margin-bottom:14px;min-height:18px;"></div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+      <button class="self-eval-confirm" id="selfEvalConfirm" onclick="confirmSelfEval()" disabled>✅ تأكيد</button>
+      <button onclick="skipSelfEval()" style="padding:10px 22px;border-radius:12px;border:1px solid rgba(107,136,181,.4);
+        background:rgba(107,136,181,.1);color:var(--mut);font-family:'Cairo',sans-serif;
+        font-weight:700;font-size:.9rem;cursor:pointer;">⏭️ تخطي</button>
+    </div>
+  </div>
+</div>
+
+<!-- v14: التنبيهات الذكية -->
+<div class="smart-alert" id="smartAlert">
+  <button class="smart-alert-close" onclick="document.getElementById('smartAlert').classList.remove('on')">✕</button>
+  <div class="smart-alert-title" id="smartAlertTitle">💡 تنبيه تربوي</div>
+  <div class="smart-alert-body" id="smartAlertBody"></div>
+</div>
+
+<!-- v14: نافذة تسمية الجلسة -->
+<div class="session-name-modal" id="sessionNameModal">
+  <div class="session-name-box">
+    <div style="font-family:'Amiri',serif;font-size:1.3rem;color:var(--gold);margin-bottom:8px;">🗓️ تسمية الجلسة</div>
+    <div style="font-size:.8rem;color:var(--mut);margin-bottom:4px;">اكتب اسماً للجلسة (اختياري)</div>
+    <input class="session-name-input" id="sessionNameInput" placeholder="مثال: تقويم مرحلي 1 — معالجة و2..." maxlength="60">
+    <div style="display:flex;gap:10px;justify-content:center;">
+      <button class="btn bsm" onclick="confirmLogSession()"
+        style="padding:8px 20px;font-size:.85rem;background:rgba(34,212,107,.1);color:var(--grn);border-color:rgba(34,212,107,.3);">✅ حفظ</button>
+      <button class="btn bsm" onclick="document.getElementById('sessionNameModal').classList.remove('on')"
+        style="padding:8px 14px;font-size:.85rem;">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════
+     ⚙️ ADMIN PANEL HTML
+════════════════════════════════════════════════ -->
+
+<!-- شاشة كلمة المرور -->
+<div class="adm-pw-screen" id="admPwScreen">
+  <div class="adm-pw-box">
+    <div class="adm-pw-title">⚙️ لوحة الإدارة</div>
+    <div class="adm-pw-sub">أدخل كلمة المرور للدخول</div>
+    <input class="adm-pw-inp" id="admPwInp" type="password" maxlength="30"
+      placeholder="••••••••" onkeydown="if(event.key==='Enter')admCheckPw()">
+    <div class="adm-pw-err" id="admPwErr"></div>
+    <button class="adm-btn adm-btn-gold" onclick="admCheckPw()" style="width:100%;justify-content:center;">دخول →</button>
+    <div style="margin-top:14px;">
+      <button class="adm-btn adm-btn-red adm-btn-sm" onclick="admClosePw()" style="width:100%;justify-content:center;">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- لوحة الإدارة الرئيسية -->
+<div class="adm-overlay" id="admOverlay">
+  <div class="adm-header">
+    <div class="adm-title">⚙️ إدارة الأسئلة</div>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <span id="admQsrc" style="font-size:.72rem;color:var(--mut);"></span>
+      <button class="adm-close" onclick="admClose()">✕ إغلاق</button>
+    </div>
+  </div>
+  <div class="adm-body">
+    <!-- tabs -->
+    <div class="adm-tabs">
+      <button class="adm-tab on" onclick="admGoTab('questions',this)">📝 الأسئلة</button>
+      <button class="adm-tab" onclick="admGoTab('students',this)">👥 التلاميذ</button>
+      <button class="adm-tab" onclick="admGoTab('settings',this)">🔧 الإعدادات</button>
+      <button class="adm-tab" onclick="admGoTab('backup',this)">💾 نسخ احتياطي</button>
+    </div>
+
+    <!-- ── TAB: الأسئلة ── -->
+    <div class="adm-pg on" id="adm-questions">
+      <div class="adm-card">
+        <div class="adm-card-t">
+          📝 بنك الأسئلة
+          <span id="admQCount" style="font-size:.72rem;background:rgba(246,201,14,.1);border:1px solid rgba(246,201,14,.2);border-radius:20px;padding:2px 10px;margin-right:auto;">0 سؤال</span>
+          <button class="adm-btn adm-btn-gold adm-btn-sm" onclick="admOpenAddQ()">＋ سؤال جديد</button>
+        </div>
+
+        <div class="adm-filter">
+          <input class="adm-search" id="admQSearch" placeholder="🔍 بحث في نص السؤال..." oninput="admRenderQ()">
+          <select class="adm-sel" id="admFType" onchange="admRenderQ()" style="width:auto;flex:none;">
+            <option value="">كل الأنواع</option>
+            <option value="yn">نعم/لا</option>
+            <option value="mcq">اختيار</option>
+            <option value="mat">ربط</option>
+            <option value="sit-mcq">وضعية</option>
+          </select>
+          <select class="adm-sel" id="admFMat" onchange="admRenderQ()" style="width:auto;flex:none;">
+            <option value="">كل المواد</option>
+            <option value="tar">تاريخ</option>
+            <option value="geo">جغرافيا</option>
+          </select>
+          <select class="adm-sel" id="admFLvl" onchange="admRenderQ()" style="width:auto;flex:none;">
+            <option value="">كل المستويات</option>
+            <option value="1">سهل</option>
+            <option value="2">متوسط</option>
+            <option value="3">صعب</option>
+          </select>
+          <select class="adm-sel" id="admFBank" onchange="admRenderQ()" style="width:auto;flex:none;">
+            <option value="">كل البنوك</option>
+            <option value="th2">ثانية متوسط</option>
+            <option value="aw1">أولى متوسط</option>
+            <option value="sit">وضعيات إدماجية</option>
+          </select>
+        </div>
+
+        <div id="admQWrap">
+          <div style="text-align:center;padding:24px;color:var(--mut);">جارٍ التحميل...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TAB: 👥 إدارة التلاميذ 🆕 ── -->
+    <div class="adm-pg" id="adm-students">
+      <div class="adm-card">
+        <div class="adm-card-t">
+          👥 إدارة التلاميذ
+          <span id="admStuCount" style="font-size:.72rem;background:rgba(79,168,240,.1);border:1px solid rgba(79,168,240,.2);border-radius:20px;padding:2px 10px;margin-right:auto;">0 تلميذ</span>
+        </div>
+        <div style="background:rgba(79,168,240,.06);border:1px solid rgba(79,168,240,.2);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:.8rem;color:var(--blu);">
+          💡 اختر القسم، ثم أضف/احذف التلاميذ. التعديلات تُحفظ تلقائياً في جهازك.
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
+          <label style="font-size:.85rem;font-weight:700;color:var(--txt);">القسم:</label>
+          <select id="admStuClassSel" onchange="admRenderStudents()" class="adm-sel" style="min-width:160px;">
+            <option value="أ1م1">أولى م1</option>
+            <option value="أ1م2">أولى م2</option>
+            <option value="ث2م1" selected>ثانية م1</option>
+            <option value="ث2م2">ثانية م2</option>
+            <option value="ث2م3">ثانية م3</option>
+            <option value="ث2م4">ثانية م4</option>
+          </select>
+          <button class="adm-btn adm-btn-gold adm-btn-sm" onclick="admOpenAddStudent()">＋ تلميذ جديد</button>
+        </div>
+        <div id="admStuList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;max-height:55vh;overflow-y:auto;padding:4px;"></div>
+      </div>
+    </div>
+
+    <!-- modal إضافة تلميذ -->
+    <div id="admStuModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:10000;align-items:center;justify-content:center;">
+      <div style="background:var(--c1);border:2px solid var(--bdr);border-radius:14px;padding:22px;min-width:320px;max-width:400px;">
+        <div style="font-family:'Amiri',serif;font-size:1.2rem;color:var(--gold);margin-bottom:14px;">➕ إضافة تلميذ جديد</div>
+        <div style="margin-bottom:10px;">
+          <label style="font-size:.8rem;color:var(--mut);display:block;margin-bottom:4px;">اللقب:</label>
+          <input id="admStuLast" class="adm-sel" style="width:100%;" placeholder="مثال: بوعلام">
+        </div>
+        <div style="margin-bottom:14px;">
+          <label style="font-size:.8rem;color:var(--mut);display:block;margin-bottom:4px;">الاسم:</label>
+          <input id="admStuFirst" class="adm-sel" style="width:100%;" placeholder="مثال: محمد">
+        </div>
+        <div style="display:flex;gap:10px;justify-content:flex-end;">
+          <button class="adm-btn adm-btn-red adm-btn-sm" onclick="document.getElementById('admStuModal').style.display='none'">إلغاء</button>
+          <button class="adm-btn adm-btn-gold" onclick="admConfirmAddStudent()">💾 إضافة</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TAB: الإعدادات ── -->
+    <div class="adm-pg" id="adm-settings">
+      <div class="adm-card">
+        <div class="adm-card-t">🔑 تغيير كلمة المرور</div>
+        <div class="adm-row">
+          <div class="adm-field">
+            <label>كلمة المرور الجديدة</label>
+            <input class="adm-inp" type="password" id="admNewPw1" placeholder="أدخل كلمة مرور جديدة">
+          </div>
+          <div class="adm-field">
+            <label>تأكيد كلمة المرور</label>
+            <input class="adm-inp" type="password" id="admNewPw2" placeholder="أعد الكتابة">
+          </div>
+        </div>
+        <button class="adm-btn adm-btn-gold" onclick="admChangePw()">💾 حفظ كلمة المرور</button>
+        <div style="margin-top:8px;font-size:.75rem;color:var(--mut);">كلمة المرور الافتراضية: <strong style="color:var(--gold)">1234</strong></div>
+      </div>
+      <div class="adm-card">
+        <div class="adm-card-t">📊 إحصائيات البنك</div>
+        <div class="adm-stat-row" id="admStats"></div>
+      </div>
+    </div>
+
+    <!-- ── TAB: النسخ الاحتياطي ── -->
+    <div class="adm-pg" id="adm-backup">
+      <div class="adm-card">
+        <div class="adm-card-t">💾 تصدير واستيراد الأسئلة</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+          <button class="adm-btn adm-btn-grn" onclick="admExportAll()">📤 تصدير كل الأسئلة (JSON)</button>
+          <label class="adm-btn adm-btn-blu" style="cursor:pointer;">
+            📥 استيراد أسئلة (JSON)
+            <input type="file" accept=".json" style="display:none" onchange="admImportJSON(event)">
+          </label>
+        </div>
+        <div style="font-size:.78rem;color:var(--mut);background:rgba(79,168,240,.05);border:1px solid rgba(79,168,240,.12);border-radius:9px;padding:12px;line-height:1.9;">
+          💡 <strong style="color:var(--blu)">نصيحة:</strong> صدّر نسخة احتياطية بانتظام واحفظها في مكان آمن.
+          عند نقل الملف لجهاز آخر، استورد الأسئلة لتجد كل شيء جاهزاً.
+        </div>
+      </div>
+      <div class="adm-card">
+        <div class="adm-card-t" style="color:var(--red);">⚠️ منطقة الخطر</div>
+        <button class="adm-btn adm-btn-red" onclick="admResetToBuiltin()">🔄 إعادة تعيين — العودة للأسئلة الافتراضية</button>
+        <div style="margin-top:8px;font-size:.74rem;color:var(--mut);">سيُحذف كل تعديل وستعود الأسئلة الأصلية المدمجة</div>
+      </div>
+    </div>
+
+  </div><!-- end adm-body -->
+</div><!-- end adm-overlay -->
+
+<!-- modal إضافة/تعديل سؤال -->
+<div class="adm-modal-bg" id="admQModal">
+<div class="adm-modal" id="admQModalInner">
+  <div class="adm-modal-t" id="admQModalTitle">➕ سؤال جديد</div>
+
+  <div class="adm-row">
+    <div class="adm-field">
+      <label>نوع السؤال</label>
+      <select class="adm-sel" id="aFType" onchange="admOnTypeChange()">
+        <option value="yn">✅ نعم / لا</option>
+        <option value="mcq">🎯 اختيار متعدد</option>
+        <option value="mat">🔗 ربط</option>
+        <option value="sit-mcq">🧩 وضعية إدماجية</option>
+      </select>
+    </div>
+    <div class="adm-field">
+      <label>المادة</label>
+      <select class="adm-sel" id="aFMat">
+        <option value="tar">📖 تاريخ</option>
+        <option value="geo">🌍 جغرافيا</option>
+        <option value="civ">⚖️ تربية مدنية</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="adm-row">
+    <div class="adm-field">
+      <label>المستوى</label>
+      <select class="adm-sel" id="aFLvl">
+        <option value="1">🟢 سهل</option>
+        <option value="2">🟡 متوسط</option>
+        <option value="3">🔴 صعب</option>
+      </select>
+    </div>
+    <div class="adm-field">
+      <label>الوضعية (wad)</label>
+      <select class="adm-sel" id="aFWad">
+        <option value="1">وضعية 1</option>
+        <option value="2">وضعية 2</option>
+        <option value="3">وضعية 3</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="adm-row full" style="margin-bottom:10px;">
+    <div class="adm-field">
+      <label>البنك (مستوى التلاميذ)</label>
+      <select class="adm-sel" id="aFBank">
+        <option value="th2">ثانية متوسط</option>
+        <option value="aw1">أولى متوسط</option>
+        <option value="sit">وضعيات إدماجية</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- سند الوضعية الإدماجية -->
+  <div id="aFSitWrap" style="display:none;">
+    <div class="adm-field" style="margin-bottom:10px;">
+      <label>📄 السند النصي (وضعية إدماجية)</label>
+      <textarea class="adm-ta" id="aFSupport" placeholder="اكتب نص السند هنا..."></textarea>
+    </div>
+  </div>
+
+  <div class="adm-field" style="margin-bottom:12px;">
+    <label>نص السؤال</label>
+    <textarea class="adm-ta" id="aFQ" placeholder="اكتب نص السؤال هنا..."></textarea>
+  </div>
+
+  <!-- YN -->
+  <div id="aFYN">
+    <div class="adm-field" style="margin-bottom:12px;">
+      <label>الجواب الصحيح</label>
+      <select class="adm-sel" id="aFYNA">
+        <option value="1">✅ نعم</option>
+        <option value="0">❌ لا</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- MCQ -->
+  <div id="aFMCQ" style="display:none;margin-bottom:12px;">
+    <label style="font-size:.74rem;color:var(--mut);font-weight:700;display:block;margin-bottom:8px;">الخيارات — اضغط ✓ لتحديد الإجابة الصحيحة</label>
+    <div id="aFMCQOpts"></div>
+    <button class="adm-btn adm-btn-blu adm-btn-sm" onclick="admAddMCQOpt()" style="margin-top:6px;">＋ خيار</button>
+  </div>
+
+  <!-- MAT -->
+  <div id="aFMAT" style="display:none;margin-bottom:12px;">
+    <label style="font-size:.74rem;color:var(--mut);font-weight:700;display:block;margin-bottom:8px;">الأزواج</label>
+    <div style="display:grid;grid-template-columns:1fr 1fr 30px;gap:6px;margin-bottom:5px;">
+      <div style="font-size:.7rem;color:var(--pur);font-weight:700;">العمود الأول (L)</div>
+      <div style="font-size:.7rem;color:var(--pur);font-weight:700;">العمود الثاني (R)</div>
+      <div></div>
+    </div>
+    <div id="aFMATPairs"></div>
+    <button class="adm-btn adm-btn-sm" onclick="admAddMatPair()" style="margin-top:6px;background:rgba(167,139,250,.1);color:var(--pur);border:1px solid rgba(167,139,250,.3);">＋ زوج</button>
+    <div class="adm-field" style="margin-top:10px;">
+      <label>ترتيب التطابق P — مثال: 1,0,2 يعني L[0]↔R[1] و L[1]↔R[0] و L[2]↔R[2]</label>
+      <input class="adm-inp" type="text" id="aFP" placeholder="0,1,2">
+    </div>
+  </div>
+
+  <div class="adm-modal-foot">
+    <button class="adm-btn adm-btn-gold" onclick="admSaveQ()">💾 حفظ</button>
+    <button class="adm-btn adm-btn-red adm-btn-sm" onclick="admCloseModal('admQModal')">إلغاء</button>
+    <button class="adm-btn adm-btn-red" id="admQDelBtn" style="display:none;margin-right:auto;" onclick="admDeleteQ()">🗑️ حذف هذا السؤال</button>
+  </div>
+</div>
+</div>
+
+
+
+<!-- ══════════════════════════════════════════════════════════════
+     📦 تحميل البيانات (Data Files) — بالترتيب المهم
+══════════════════════════════════════════════════════════════ -->
+
+<!-- 1. بيانات الأقسام والتلاميذ -->
+<script src="data/classes.js"></script>
+
+<!-- 2. بنوك الأسئلة (قبل subjects.js لأنها تُسجّل نفسها في window) -->
+<script src="data/questions-history.js"></script>
+<script src="data/questions-geo.js"></script>
+<script src="data/questions-civics.js"></script>
+<script src="data/situations.js"></script>
+<script src="data/questions-exam.js"></script>
+
+<!-- 3. نظام المواد الديناميكي (يعتمد على البنوك أعلاه) -->
+<script src="data/subjects.js"></script>
+
+<!-- 4. تعاريف الكفاءات -->
+<script src="data/kafa-definitions.js"></script>
+
+<!-- ══════════════════════════════════════════════════════════════
+     ⚙️ منطق الأداة (Application Logic) — بالترتيب المهم
+══════════════════════════════════════════════════════════════ -->
+
+<!-- الإعدادات والحالة يجب أن تُحمّل قبل أي كود آخر -->
+<script src="js/app-config.js"></script>
+
+<!-- المنطق الأساسي (مناداة، أسئلة، تقدير، نتائج، Portfolio، Badges) -->
+<script src="js/app-core.js"></script>
+
+<!-- لوحة الإدارة -->
+<script src="js/app-admin.js"></script>
+
+<!-- نظام الكفاءات -->
+<script src="js/app-kafa.js"></script>
+
+<!-- التقارير والطباعة -->
+<script src="js/app-reports.js"></script>
+
+<!-- وضع الفرض -->
+<script src="js/app-exam.js"></script>
+
+<!-- التهيئة (يجب أن تكون آخر ملف) -->
+<script src="js/app-init.js"></script>
+
+</body>
+</html>
